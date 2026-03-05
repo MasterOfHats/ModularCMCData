@@ -184,9 +184,9 @@ void FCharacterMoveResponseDataContainer_Modular::ServerFillResponseData(const U
 {
 	FCharacterMoveResponseDataContainer::ServerFillResponseData(CharacterMovement, PendingAdjustment);
 	
-	const UModularMovementComponent* AOGMovementComponent = static_cast<const UModularMovementComponent*>(&CharacterMovement);
+	const UModularMovementComponent* ModularMovementComponent = static_cast<const UModularMovementComponent*>(&CharacterMovement);
 	
-	ReplicatedStates = AOGMovementComponent->ReplicatedStateList;
+	ReplicatedStates = ModularMovementComponent->ReplicatedStateList;
 }
 
 bool FCharacterMoveResponseDataContainer_Modular::Serialize(UCharacterMovementComponent& CharacterMovement, FArchive& Ar, UPackageMap* PackageMap)
@@ -206,9 +206,9 @@ void FSavedMove_Modular::SetMoveFor(ACharacter* C, float InDeltaTime, FVector co
 {
 	FSavedMove_Character::SetMoveFor(C, InDeltaTime, NewAccel, ClientData);
 	
-	UModularMovementComponent* AOGMovementComponent = static_cast<UModularMovementComponent*>(C->GetCharacterMovement());
-	ReplicatedInputs = AOGMovementComponent->ReplicatedInputs;
-	InitialState = AOGMovementComponent->SavedStatesList;
+	UModularMovementComponent* ModularMovementComponent = static_cast<UModularMovementComponent*>(C->GetCharacterMovement());
+	ReplicatedInputs = ModularMovementComponent->ReplicatedInputs;
+	InitialState = ModularMovementComponent->SavedStatesList;
 
 	//AOGMovementComponent->ReplicatedInputs.Empty();
 }
@@ -234,10 +234,10 @@ void FSavedMove_Modular::PrepMoveFor(ACharacter* C)
 {
 	FSavedMove_Character::PrepMoveFor(C);
 
-	UModularMovementComponent* const AOGMovementComponent = Cast<UModularMovementComponent>(C->GetMovementComponent());
+	UModularMovementComponent* const ModularMovementComponent = Cast<UModularMovementComponent>(C->GetMovementComponent());
 
-	AOGMovementComponent->SavedStatesList = InitialState;
-	AOGMovementComponent->ReplicatedInputs = ReplicatedInputs;
+	ModularMovementComponent->SavedStatesList = InitialState;
+	ModularMovementComponent->ReplicatedInputs = ReplicatedInputs;
 
 
 
@@ -256,9 +256,9 @@ void FSavedMove_Modular::CombineWith(const FSavedMove_Character* OldMove, AChara
 {
 	FSavedMove_Character::CombineWith(OldMove, InCharacter, PC, OldStartLocation);
 
-	const FSavedMove_Modular* OldMove_Aog = static_cast<const FSavedMove_Modular*>(OldMove);
-	UModularMovementComponent* const AOGMovementComponent = Cast<UModularMovementComponent>(InCharacter->GetMovementComponent());
+	const FSavedMove_Modular* OldMove_Modular = static_cast<const FSavedMove_Modular*>(OldMove);
+	UModularMovementComponent* const AogMovementComponent = Cast<UModularMovementComponent>(InCharacter->GetMovementComponent());
 
 	
-//	AOGMovementComponent->ReplicatedStateList = OldMove_Aog->ReplicatedStates;
+//	AogMovementComponent->ReplicatedStateList = OldMove_Modular->ReplicatedStates;
 }

@@ -3,6 +3,8 @@
 
 #include "ModularMovementComponent.h"
 
+#include "GameFramework/Character.h"
+
 
 FSavedMovePtr FNetworkPredictionData_Client_Modular::AllocateNewMove()
 {
@@ -37,7 +39,7 @@ void UModularMovementComponent::ClientHandleMoveResponse(const FCharacterMoveRes
 	Super::ClientHandleMoveResponse(MoveResponse);
 	
 	const FCharacterMoveResponseDataContainer_Modular* const MoveResponseAOG =
-	static_cast<const FCharacterMoveResponseDataContainer_Modular*>(&MoveResponse);
+		static_cast<const FCharacterMoveResponseDataContainer_Modular*>(&MoveResponse);
 
 
 	if(MoveResponse.IsCorrection())
@@ -49,13 +51,34 @@ void UModularMovementComponent::ClientHandleMoveResponse(const FCharacterMoveRes
 void UModularMovementComponent::MoveAutonomous(float ClientTimeStamp, float DeltaTime, uint8 CompressedFlags,
 	const FVector& NewAccel)
 {
-	FCharacterNetworkMoveData_Modular const* AOGCurrentMoveData = static_cast<FCharacterNetworkMoveData_Modular*>(GetCurrentNetworkMoveData());
-	if(AOGCurrentMoveData)
+	FCharacterNetworkMoveData_Modular const* MoveData_Modular = static_cast<FCharacterNetworkMoveData_Modular*>(GetCurrentNetworkMoveData());
+	if(MoveData_Modular)
 	{
-		ReplicatedInputs = AOGCurrentMoveData->ReplicatedInputs;
+		ReplicatedInputs = MoveData_Modular->ReplicatedInputs;
 	}
 	
 	Super::MoveAutonomous(ClientTimeStamp, DeltaTime, CompressedFlags, NewAccel);
+}
+
+void UModularMovementComponent::UpdateCharacterStateBeforeMovement(float DeltaSeconds)
+{
+	if (CharacterOwner->IsLocallyControlled() && GetCharacterOwner()->bClientUpdating == false)
+	{
+		GatherInputs();
+	}
+	
+	Super::UpdateCharacterStateBeforeMovement(DeltaSeconds);
+}
+
+bool UModularMovementComponent::ClientUpdatePositionAfterServerUpdate()
+{
+	const auto RealInputs = ReplicatedInputs;
+	
+	const bool bSuperReturnValue = Super::ClientUpdatePositionAfterServerUpdate();
+	
+	ReplicatedInputs = RealInputs;
+	
+	return bSuperReturnValue;
 }
 
 
@@ -76,5 +99,10 @@ void UModularMovementComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	// ...
+}
+
+void UModularMovementComponent::GatherInputs()
+{
+	
 }
 

@@ -7,8 +7,7 @@
 #include "Net/UnrealNetwork.h"
 
 
-// Sets default values
-AModularDataCharacter::AModularDataCharacter()
+AModularDataCharacter::AModularDataCharacter(const FObjectInitializer& Init) : Super(Init.SetDefaultSubobjectClass<UModularMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -47,18 +46,23 @@ void AModularDataCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 
 void AModularDataCharacter::OnRep_SimProxyStates()
 {
-	UModularMovementComponent* AOGMovementComponent = Cast<UModularMovementComponent>(GetCharacterMovement());
+	UModularMovementComponent* ModularMovementComponent = Cast<UModularMovementComponent>(GetCharacterMovement());
 
-	if(AOGMovementComponent)
+	if(ModularMovementComponent)
 	{
-		AOGMovementComponent->OnSimProxyUpdateStates(AOGMovementComponent->ReplicatedStateList, SimProxyStates);
+		ModularMovementComponent->OnSimProxyUpdateStates(ModularMovementComponent->ReplicatedStateList, SimProxyStates);
 	
-		AOGMovementComponent->ReplicatedStateList = SimProxyStates;
+		ModularMovementComponent->ReplicatedStateList = SimProxyStates;
 	}
 }
 
 void AModularDataCharacter::OnRep_SimProxyInputs()
 {
-	
+	UModularMovementComponent* ModularMovementComponent = Cast<UModularMovementComponent>(GetCharacterMovement());
+
+	if(ModularMovementComponent)
+	{
+		ModularMovementComponent->ReplicatedInputs = SimProxyInputs;
+	}
 }
 

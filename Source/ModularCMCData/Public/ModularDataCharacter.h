@@ -14,7 +14,7 @@ class MODULARCMCDATA_API AModularDataCharacter : public ACharacter
 
 public:
 	// Sets default values for this character's properties
-	AModularDataCharacter();
+	AModularDataCharacter(const FObjectInitializer& Init);
 
 protected:
 	// Called when the game starts or when spawned

@@ -149,8 +149,6 @@ struct TStructOpsTypeTraits<FReplicatedStateCollection> : public TStructOpsTypeT
 struct FCharacterNetworkMoveData_Modular : public FCharacterNetworkMoveData
 {
 public:
-	bool bBaseHasChanged = false;
-	
 	FReplicatedStateCollection ReplicatedInputs;
 
 	virtual void ClientFillNetworkMoveData(const FSavedMove_Character& ClientMove, ENetworkMoveType MoveType) override;
@@ -164,12 +162,12 @@ struct FCharacterNetworkMoveDataContainer_Modular : public FCharacterNetworkMove
 	
 	FCharacterNetworkMoveDataContainer_Modular()
 	{
-		NewMoveData		= &ArchitectMoveData[0];
-		PendingMoveData	= &ArchitectMoveData[1];
-		OldMoveData		= &ArchitectMoveData[2];
+		NewMoveData		= &ModularMoveData[0];
+		PendingMoveData	= &ModularMoveData[1];
+		OldMoveData		= &ModularMoveData[2];
 	}
 
-	FCharacterNetworkMoveData_Modular ArchitectMoveData[3];
+	FCharacterNetworkMoveData_Modular ModularMoveData[3];
 };
 
 //Response from the server to the client

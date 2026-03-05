@@ -37,8 +37,10 @@ public:
 	virtual FNetworkPredictionData_Client* GetPredictionData_Client() const override;
 	
 	virtual void ClientHandleMoveResponse(const FCharacterMoveResponseDataContainer& MoveResponse) override;
-	
 	virtual void MoveAutonomous(float ClientTimeStamp, float DeltaTime, uint8 CompressedFlags, const FVector& NewAccel) override;
+	virtual void UpdateCharacterStateBeforeMovement(float DeltaSeconds) override;
+	
+	virtual bool ClientUpdatePositionAfterServerUpdate() override;
 
 protected:
 	// Called when the game starts
@@ -52,6 +54,8 @@ public:
 	
 	
 	virtual void OnSimProxyUpdateStates(const FReplicatedStateCollection& PreviousStates, const FReplicatedStateCollection& NewStates) {}
+	
+	virtual void GatherInputs();
 	
 	
 	//Saved and sent & Client driven
